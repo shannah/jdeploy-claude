@@ -282,6 +282,39 @@
         </xs:annotation>
       </xs:element>
 
+      <xs:element name="min-java-version" type="jd:MinJavaVersionType" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>
+            JSON property: "minJavaVersion"
+            Optional. The oldest runtime of the java-version major version that
+            the app accepts, for apps that need a particular patch or security
+            release (e.g., java-version "27" with min-java-version "27.0.1").
+            Its major version must equal java-version's major (a minimum never
+            moves the app to another major); keep java-version major-only.
+            Format: FEATURE[.INTERIM[.UPDATE[.PATCH...]]][+BUILD], all numeric
+            (e.g., "27", "27.0.1", "27.0.1.1", "21.0.5+11"); for major 8 also
+            "1.8.0", "1.8.0_402" and "8u402". No "-ea" suffixes, no ranges.
+            On each launch, if the newest installed runtime of that major is
+            older (or its version is unknown), the launcher downloads the newest
+            build of the major; if that fails or nothing newer exists, it warns
+            and runs on the best installed runtime. Launchers that predate this
+            field ignore it. Bundled-JVM builds also honor it.
+            Default: none (no minimum; behavior unchanged).
+          </xs:documentation>
+        </xs:annotation>
+      </xs:element>
+
+      <xs:element name="java-update-policy" type="jd:JavaUpdatePolicyType" minOccurs="0" default="minimum">
+        <xs:annotation>
+          <xs:documentation>
+            JSON property: "javaUpdatePolicy"
+            Optional. When the launcher refreshes an installed Java runtime.
+            Launchers that predate this field ignore it.
+            Default: "minimum".
+          </xs:documentation>
+        </xs:annotation>
+      </xs:element>
+
       <xs:element name="jdk" type="xs:boolean" minOccurs="0" default="false">
         <xs:annotation>
           <xs:documentation>
@@ -797,6 +830,42 @@
     </xs:annotation>
     <xs:restriction base="xs:string">
       <xs:pattern value="[0-9]+\.[0-9]+\.[0-9]+(\-[a-zA-Z0-9._\-]+)?(\+[a-zA-Z0-9._\-]+)?"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="MinJavaVersionType">
+    <xs:annotation>
+      <xs:documentation>
+        Minimum Java runtime version (JSON "minJavaVersion"): JEP 322 form
+        FEATURE[.INTERIM[.UPDATE[.PATCH...]]][+BUILD], all numeric, or for
+        major 8 the legacy forms 1.8.0, 1.8.0_NNN and 8uNNN. The rule that its
+        major equals java-version's is checked by jDeploy, not by this schema.
+      </xs:documentation>
+    </xs:annotation>
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[0-9]+(\.[0-9]+)*(\+[0-9]+)?"/>
+      <xs:pattern value="1\.8\.0_[0-9]+"/>
+      <xs:pattern value="8u[0-9]+"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="JavaUpdatePolicyType">
+    <xs:annotation>
+      <xs:documentation>
+        When the launcher refreshes a cached Java runtime (JSON "javaUpdatePolicy").
+      </xs:documentation>
+    </xs:annotation>
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="minimum">
+        <xs:annotation>
+          <xs:documentation>Default. Download a newer runtime only when the installed one does not satisfy min-java-version. Without min-java-version, behavior is unchanged.</xs:documentation>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="latest-patch-on-app-update">
+        <xs:annotation>
+          <xs:documentation>Also, right after an app update is applied, check the provider for a newer build of the major version and install it if there is one. Failures are warnings; ordinary launches do not go to the network for this.</xs:documentation>
+        </xs:annotation>
+      </xs:enumeration>
     </xs:restriction>
   </xs:simpleType>
 
