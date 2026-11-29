@@ -55,6 +55,8 @@
 
     <!-- Java runtime -->
     <java-version>21</java-version>
+    <min-java-version>21.0.5</min-java-version>
+    <java-update-policy>minimum</java-update-policy>
     <jdk>false</jdk>
     <javafx>true</javafx>
     <javafx-version>21.0.2</javafx-version>

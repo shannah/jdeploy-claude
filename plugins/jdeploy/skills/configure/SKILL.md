@@ -135,11 +135,29 @@ Configure which Java runtime jDeploy bundles with your app.
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
 | `javaVersion` | string | `"17"` | Java major version (8, 11, 17, 21, etc.) |
+| `minJavaVersion` | string | (none) | Oldest runtime of that major the app accepts, e.g. `"27.0.1"`. Same major as `javaVersion` (optional) |
+| `javaUpdatePolicy` | string | `"minimum"` | When the launcher refreshes an installed runtime: `"minimum"` or `"latest-patch-on-app-update"` (optional) |
 | `jdk` | boolean | `false` | Bundle full JDK instead of JRE |
 | `javafx` | boolean | `false` | Include JavaFX modules |
 | `javafxVersion` | string | (auto) | Specific JavaFX version (optional) |
 | `jdkProvider` | string | `"zulu"` | JDK provider: `"zulu"` or `"jbr"` (JetBrains Runtime) |
 | `jbrVariant` | string | `"standard"` | JBR variant: `"standard"`, `"jcef"`, `"sdk"`, `"sdk_jcef"` |
+
+**`javaVersion` is major-only.** Always write just the major version as a string (`"21"`, never `"21.0.5"` or `21`); the jDeploy CLI and already-installed launchers break on anything else. If the app needs a particular patch or security release, keep `javaVersion` major-only and add `minJavaVersion`:
+
+```json
+{
+  "jdeploy": {
+    "javaVersion": "27",
+    "minJavaVersion": "27.0.1"
+  }
+}
+```
+
+- `minJavaVersion` must have the same major as `javaVersion` (it never moves the app to another major). Formats: `27`, `27.0.1`, `27.0.1.1`, `21.0.5+11`; for Java 8 also `1.8.0`, `1.8.0_402`, `8u402`. No `-ea`, no ranges. `jdeploy package`/`publish` reject anything else.
+- On each launch, if the installed runtime is older, the launcher downloads the newest build of that major; offline or with nothing newer, it warns and runs on the best installed runtime. Older launchers ignore both fields, so adding them is safe.
+- Set `javaUpdatePolicy: "latest-patch-on-app-update"` only if the user wants the newest patch fetched every time an app update is installed. Otherwise omit it (default `"minimum"`).
+- Only add these fields when the user asks for a minimum patch/security release; don't add them by default.
 
 **Steps:**
 
@@ -742,6 +760,7 @@ node -p "JSON.stringify(require('./package.json').jdeploy, null, 2)"
 | Loading image | (auto-detected) | `loading.png` |
 | Icon | (auto-detected) | `icon.png` |
 | Java version | `jdeploy.javaVersion` | - |
+| Minimum Java patch release | `jdeploy.minJavaVersion`, `jdeploy.javaUpdatePolicy` | - |
 | Full JDK | `jdeploy.jdk` | - |
 | JavaFX | `jdeploy.javafx` | - |
 | JDK provider | `jdeploy.jdkProvider` | - |
